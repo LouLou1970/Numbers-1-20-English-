@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Numbers 1–20 — UK English</title>
+  <style>
+    body {
+      font-family: "Poppins", system-ui, sans-serif;
+      background: #f7fafc;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 {
+      text-align: center;
+      color: #1e293b;
+      margin-bottom: 12px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 12px;
+      max-width: 600px;
+      width: 100%;
+    }
+    button {
+      font-size: 42px;
+      font-weight: 600;
+      border: none;
+      background: white;
+      color: #1e3a8a;
+      border-radius: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      aspect-ratio: 1/1;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.1s ease;
+    }
+    button:active {
+      transform: scale(0.96);
+      background: #eff6ff;
+    }
+    footer {
+      margin-top: 20px;
+      color: #64748b;
+      font-size: 14px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tap a number to hear it (UK English)</h1>
+  <div class="grid" id="grid"></div>
+  <footer>Open this file on a tablet or computer — works offline.</footer>
+
+  <script>
+    const words = [
+      "", "one","two","three","four","five",
+      "six","seven","eight","nine","ten",
+      "eleven","twelve","thirteen","fourteen","fifteen",
+      "sixteen","seventeen","eighteen","nineteen","twenty"
+    ];
+
+    const grid = document.getElementById("grid");
+
+    for (let i = 1; i <= 20; i++) {
+      const btn = document.createElement("button");
+      btn.textContent = i;
+      btn.addEventListener("click", () => speakNumber(i));
+      grid.appendChild(btn);
+    }
+
+    const synth = window.speechSynthesis;
+
+    function getUKVoice() {
+      const voices = synth.getVoices();
+      let voice = voices.find(v => v.lang === "en-GB");
+      if (!voice) {
+        voice = voices.find(v => v.lang && v.lang.startsWith("en"));
+      }
+      return voice || null;
+    }
+
+    function speakNumber(n) {
+      const utter = new SpeechSynthesisUtterance(words[n]);
+      const voice = getUKVoice();
+      if (voice) utter.voice = voice;
+      utter.lang = "en-GB";
+      utter.rate = 0.9;
+      utter.pitch = 1;
+      synth.cancel();
+      synth.speak(utter);
+    }
+
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+      speechSynthesis.onvoiceschanged = () => getUKVoice();
+    }
+  </script>
+</body>
+</html>
